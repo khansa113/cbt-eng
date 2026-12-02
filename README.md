@@ -53,6 +53,23 @@ In order to ensure that the Laravel community is welcoming to all, please review
 
 If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
+## EngLearn Naming Convention
+
+Use Laravel naming conventions consistently:
+
+| Model | Controller | Migration | Database Table |
+| --- | --- | --- | --- |
+| Material | MaterialController | create_materials_table | materials |
+| Assignment | AssignmentController | create_assignments_table | assignments |
+| Quiz | QuizController | create_quizzes_table | quizzes |
+| Question | QuestionController | create_questions_table | questions |
+| Submission | SubmissionController | create_submissions_table | submissions |
+| Agenda | AgendaController | create_agendas_table | agendas |
+| Announcement | AnnouncementController | create_announcements_table | announcements |
+| Grade | GradeController | create_grades_table | grades |
+
+Models use singular PascalCase, controllers use the matching entity name plus `Controller`, migrations use `create_<plural_entity>_table`, and database tables use plural snake_case.
+
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

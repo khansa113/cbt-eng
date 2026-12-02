@@ -3,88 +3,86 @@
 @section('title', 'Dashboard Siswa - EngLearn')
 
 @section('content')
-<div class="flex justify-between items-center mb-6">
-    <div>
-        <h1 class="text-2xl font-bold text-slate-900">Dashboard Siswa</h1>
-        <p class="text-xs text-slate-500">Rabu, 30 September 2026</p>
-    </div>
-    <div class="flex items-center space-x-4">
-        <button class="text-slate-400 hover:text-slate-600">
-            <i class="far fa-bell text-lg"></i>
-        </button>
-        <div class="flex items-center space-x-3">
-            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="w-9 h-9 rounded-full object-cover">
-            <div>
-                <p class="text-sm font-bold text-slate-800 leading-none">Raka Pratama</p>
-                <p class="text-[11px] text-slate-500">Siswa</p>
+<div class="mb-7" data-animate>
+    <p class="eyebrow">Dashboard Siswa</p>
+    <h1 class="page-title text-3xl mt-1.5">Halo, {{ $student->name }}</h1>
+    <p class="page-lede mt-1">{{ now()->translatedFormat('l, d F Y') }}</p>
+</div>
+
+<div class="hero-panel mb-7" data-animate>
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-7">
+        <div class="max-w-xl">
+            <p class="hero-eyebrow">Progres belajar</p>
+            <h2>Teruskan <em>langkahmu</em>.</h2>
+            <p class="text-sm mt-3">Selesaikan tugas dan kuis untuk menaikkan progres belajarmu.</p>
+
+            <div class="mt-6 max-w-sm">
+                <div class="flex justify-between text-xs mb-2" style="color:#c9b8d6">
+                    <span>Penyelesaian</span><span>{{ $progress }}%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" data-progress="{{ $progress }}" style="width: {{ $progress }}%"></div>
+                </div>
+                <a href="{{ route('siswa.progress') }}" class="hero-link text-xs inline-block mt-3 underline underline-offset-4">Lihat rincian progres</a>
             </div>
+        </div>
+        <div class="hidden md:block text-right">
+            <div class="serif-display" style="font-size:64px;line-height:1;color:#e8dcf2">{{ $progress }}<span style="font-size:28px">%</span></div>
+            <div class="text-[10px] uppercase tracking-[.18em] mt-2" style="color:#b7abbf">tingkat penyelesaian</div>
         </div>
     </div>
 </div>
 
-<div class="bg-blue-600 rounded-2xl p-6 text-white mb-8 relative overflow-hidden flex justify-between items-center shadow-lg shadow-blue-500/10">
-    <div class="z-10 max-w-xl">
-        <span class="inline-block bg-white/20 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider mb-3">SEMESTER GANJIL</span>
-        <h2 class="text-2xl font-bold mb-2">Selamat datang kembali, Raka! 👋</h2>
-        <p class="text-blue-100 text-sm mb-6">Lanjutkan progres Bahasa Inggris XI dan raih target minggu ini.</p>
-
-        <div class="space-y-1.5">
-            <div class="flex justify-between text-xs font-semibold">
-                <span>Progres kurikulum</span>
-                <span>68%</span>
-            </div>
-            <div class="w-full bg-blue-700/50 rounded-full h-2">
-                <div class="bg-white h-2 rounded-full" style="width: 68%"></div>
-            </div>
-        </div>
+<div class="summary grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8" data-animate>
+    <div class="summary-stat">
+        <div class="label">Progres</div>
+        <div class="value">{{ $progress }}<small>%</small></div>
     </div>
-    <div class="hidden md:block opacity-20 pr-6">
-        <i class="fas fa-book-open text-8xl"></i>
+    <div class="summary-stat">
+        <div class="label">Tugas mendatang</div>
+        <div class="value">{{ $assignments->count() }}</div>
+    </div>
+    <div class="summary-stat">
+        <div class="label">Pengumuman</div>
+        <div class="value">{{ $announcements->count() }}</div>
     </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="lg:col-span-2 space-y-4">
         <div class="flex justify-between items-center">
-            <h3 class="font-bold text-slate-900 text-base">Pengumuman</h3>
-            <a href="#" class="text-xs font-semibold text-blue-600 hover:underline">Lihat semua</a>
+            <h3 class="section-title">Pengumuman</h3>
+            <a href="{{ route('siswa.announcements') }}" class="link text-xs">Lihat semua</a>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-1">
-            <span class="inline-block bg-amber-100 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-md uppercase">PENTING</span>
-            <h4 class="font-bold text-slate-800 text-sm pt-1">Try Out TOEIC dilaksanakan Jumat</h4>
-            <p class="text-xs text-slate-500">Persiapkan headset dan pastikan koneksi internet stabil.</p>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-1">
-            <h4 class="font-bold text-slate-800 text-sm">Materi baru telah terbit</h4>
-            <p class="text-xs text-slate-500">Analytical Exposition • Reading & Writing</p>
-        </div>
+        @forelse ($announcements as $announcement)
+            <div class="row-item space-y-1.5" data-animate>
+                @if ($announcement->label)
+                    <span class="badge badge-warning uppercase tracking-wide">{{ $announcement->label }}</span>
+                @endif
+                <h4 class="font-semibold text-sm pt-1" style="color:var(--el-ink)">{{ $announcement->title }}</h4>
+                <p class="text-xs" style="color:var(--el-muted)">{{ $announcement->description }}</p>
+            </div>
+        @empty
+            <div class="empty" data-animate>Belum ada pengumuman.</div>
+        @endforelse
     </div>
 
     <div class="space-y-4">
         <div class="flex justify-between items-center">
-            <h3 class="font-bold text-slate-900 text-base">Tugas Mendatang</h3>
-            <a href="#" class="text-xs font-semibold text-blue-600 hover:underline">Lihat agenda</a>
+            <h3 class="section-title">Tugas Mendatang</h3>
+            <a href="{{ route('siswa.agendas') }}" class="link text-xs">Lihat agenda</a>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-2">
-            <span class="inline-block bg-amber-50 text-amber-600 text-[10px] font-bold px-2 py-0.5 rounded-md">Besok, 23:59</span>
-            <h4 class="font-bold text-slate-800 text-sm">Essay: Social Media</h4>
-            <p class="text-xs text-slate-400">Bahasa Inggris • 20 poin</p>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-2">
-            <span class="inline-block bg-blue-50 text-blue-600 text-[10px] font-bold px-2 py-0.5 rounded-md">25 Sep, 10:00</span>
-            <h4 class="font-bold text-slate-800 text-sm">Quiz Offer & Suggestion</h4>
-            <p class="text-xs text-slate-400">Bahasa Inggris • 20 poin</p>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-2">
-            <span class="inline-block bg-emerald-50 text-emerald-600 text-[10px] font-bold px-2 py-0.5 rounded-md">27 Sep, 18:00</span>
-            <h4 class="font-bold text-slate-800 text-sm">Speaking Practice</h4>
-            <p class="text-xs text-slate-400">Bahasa Inggris • 20 poin</p>
-        </div>
+        @forelse ($assignments as $assignment)
+            <div class="row-item space-y-2" data-animate>
+                <span class="badge badge-warning">{{ $assignment->deadline->format('d M Y, H:i') }}</span>
+                <h4 class="font-semibold text-sm" style="color:var(--el-ink)">{{ $assignment->title }}</h4>
+                <p class="text-xs" style="color:var(--el-faint)">Bobot {{ $assignment->weight }} poin</p>
+            </div>
+        @empty
+            <div class="empty" data-animate>Tidak ada tugas mendatang.</div>
+        @endforelse
     </div>
 </div>
 @endsection

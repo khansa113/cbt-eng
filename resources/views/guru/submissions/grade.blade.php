@@ -1,0 +1,7 @@
+@extends('layouts.app')
+@section('title','Nilai Tugas')
+@section('content')
+<div class="mx-auto max-w-xl"><h1 class="mb-6 text-2xl font-bold">Nilai Pengumpulan</h1>
+<div class="mb-4 rounded-2xl border bg-white p-5"><p class="font-semibold">{{ $submission->student->name }}</p><p class="mt-1 text-sm text-slate-500">{{ $submission->assignment->title }}</p>@if($submission->file_path)<a target="_blank" href="{{ route('submissions.file',$submission) }}" class="mt-3 inline-block text-sm font-semibold text-blue-600">Buka PDF</a>@endif@if($submission->drive_link)<a target="_blank" href="{{ $submission->drive_link }}" rel="noopener noreferrer" class="mt-3 ml-4 text-sm font-semibold text-blue-600">Buka Google Drive</a>@endif</div>
+<form method="POST" action="{{ route('submissions.update',$submission) }}" class="space-y-4 rounded-2xl border bg-white p-6">@csrf @method('PATCH')<div><label class="mb-1 block text-xs font-semibold">Nilai 0-100</label><input type="number" name="score" min="0" max="100" step="0.01" value="{{ $submission->score }}" required class="w-full rounded-xl border px-4 py-2.5 text-sm"></div><div><label class="mb-1 block text-xs font-semibold">Umpan Balik</label><textarea name="feedback" maxlength="500" class="w-full rounded-xl border px-4 py-2.5 text-sm">{{ $submission->feedback }}</textarea></div><button class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white">Simpan Penilaian</button></form></div>
+@endsection

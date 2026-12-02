@@ -1,59 +1,113 @@
-<aside class="w-64 bg-[#1c293d] text-slate-300 flex flex-col justify-between h-screen sticky top-0 p-4">
+<aside id="primary-sidebar" class="app-sidebar flex flex-col justify-between">
     <div>
-        <div class="flex items-center space-x-3 px-3 py-4 mb-4">
-            <div class="w-10 h-10 bg-blue-600 text-white rounded-xl flex items-center justify-center font-bold text-lg shadow-md">
-                E
-            </div>
-            <div>
-                <h1 class="text-white font-bold text-base leading-tight">EngLearn</h1>
-                <p class="text-xs text-slate-400">English LMS • XI SMK</p>
+        <div class="sidebar-brand flex items-center gap-3 px-2 pb-2 mb-2">
+            <div class="brand-mark" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
+            <div class="min-w-0">
+                <h1 class="text-white text-[17px] leading-tight">EngLearn</h1>
+                <p class="brand-sub text-[11px] leading-tight">Platform belajar bahasa Inggris</p>
             </div>
         </div>
 
-        <nav class="space-y-1.5">
-            <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold text-white bg-blue-600 shadow-lg shadow-blue-600/30">
-                <i class="fas fa-th-large text-white w-5"></i>
+        <p class="nav-group-label">Ruang Belajar</p>
+
+        <nav>
+            <a href="{{ auth()->user()->role === 'teacher' ? route('guru.dashboard') : route('siswa.dashboard') }}" class="flex items-center gap-3 text-sm">
+                <i class="fas fa-th-large w-5" aria-hidden="true"></i>
                 <span>Dashboard</span>
             </a>
 
-            <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition">
-                <i class="far fa-file-alt text-slate-400 w-5"></i>
+            @if (auth()->user()->role === 'teacher')
+            <a href="{{ route('materials.index') }}" class="flex items-center gap-3 text-sm">
+                <i class="far fa-file-alt w-5" aria-hidden="true"></i>
                 <span>Kelola Materi</span>
             </a>
 
-            <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition">
-                <i class="far fa-times-circle text-slate-400 w-5"></i>
-                <span>Buat Kuis Bazar</span>
+            <a href="{{ route('quizzes.index') }}" class="flex items-center gap-3 text-sm">
+                <i class="fas fa-circle-question w-5" aria-hidden="true"></i>
+                <span>Kelola Kuis</span>
             </a>
 
-            <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition">
-                <i class="far fa-calendar-alt text-slate-400 w-5"></i>
+            <a href="{{ route('agendas.index') }}" class="flex items-center gap-3 text-sm">
+                <i class="far fa-calendar-alt w-5" aria-hidden="true"></i>
                 <span>Kelola Agenda</span>
             </a>
 
-            <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition">
-                <i class="fas fa-chart-bar text-slate-400 w-5"></i>
-                <span>Rekap Nilai</span>
+            <a href="{{ route('classes.index') }}" class="flex items-center gap-3 text-sm">
+                <i class="fas fa-school w-5" aria-hidden="true"></i>
+                <span>Kelola Kelas</span>
+            </a>
+            <a href="{{ route('schedules.index') }}" class="flex items-center gap-3 text-sm">
+                <i class="far fa-clock w-5" aria-hidden="true"></i>
+                <span>Kelola Jadwal</span>
             </a>
 
-            <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition">
-                <i class="far fa-user text-slate-400 w-5"></i>
+            <a href="{{ route('assignments.index') }}" class="flex items-center gap-3 text-sm">
+                <i class="far fa-clipboard w-5" aria-hidden="true"></i>
+                <span>Kelola Tugas</span>
+            </a>
+
+            <a href="{{ route('announcements.index') }}" class="flex items-center gap-3 text-sm">
+                <i class="far fa-bell w-5" aria-hidden="true"></i>
+                <span>Pengumuman</span>
+            </a>
+
+            <a href="{{ route('grades.index') }}" class="flex items-center gap-3 text-sm">
+                <i class="fas fa-chart-bar w-5" aria-hidden="true"></i>
+                <span>Rekap Nilai</span>
+            </a>
+            @else
+            <a href="{{ route('siswa.materials') }}" class="flex items-center gap-3 text-sm">
+                <i class="far fa-file-alt w-5" aria-hidden="true"></i>
+                <span>Materi Interaktif</span>
+            </a>
+            <a href="{{ route('siswa.assignments') }}" class="flex items-center gap-3 text-sm">
+                <i class="far fa-clipboard w-5" aria-hidden="true"></i>
+                <span>Tugas Digital</span>
+            </a>
+            <a href="{{ route('siswa.quizzes') }}" class="flex items-center gap-3 text-sm">
+                <i class="fas fa-circle-question w-5" aria-hidden="true"></i>
+                <span>Kuis Interaktif</span>
+            </a>
+            <a href="{{ route('siswa.announcements') }}" class="flex items-center gap-3 text-sm">
+                <i class="far fa-bell w-5" aria-hidden="true"></i>
+                <span>Pengumuman</span>
+            </a>
+            <a href="{{ route('siswa.agendas') }}" class="flex items-center gap-3 text-sm">
+                <i class="far fa-calendar-alt w-5" aria-hidden="true"></i>
+                <span>Agenda</span>
+            </a>
+            <a href="{{ route('siswa.schedules') }}" class="flex items-center gap-3 text-sm">
+                <i class="far fa-clock w-5" aria-hidden="true"></i>
+                <span>Jadwal Kelas</span>
+            </a>
+            <a href="{{ route('siswa.progress') }}" class="flex items-center gap-3 text-sm">
+                <i class="fas fa-chart-line w-5" aria-hidden="true"></i>
+                <span>Progres Belajar</span>
+            </a>
+            @endif
+
+            <p class="nav-group-label">Akun</p>
+
+            <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 text-sm">
+                <i class="far fa-user w-5" aria-hidden="true"></i>
                 <span>Profil</span>
             </a>
 
-            <form action="{{ route('logout') }}" method="POST" class="pt-2">
+            <form action="{{ route('logout') }}" method="POST" class="pt-1">
                 @csrf
-                <button type="submit" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-red-400 hover:bg-red-500/10 hover:text-red-300 transition">
-                    <i class="fas fa-sign-out-alt w-5"></i>
+                <button type="submit" class="w-full flex items-center gap-3 text-sm" style="color:#e08b93 !important">
+                    <i class="fas fa-arrow-right-from-bracket w-5" aria-hidden="true"></i>
                     <span>Logout</span>
                 </button>
             </form>
         </nav>
     </div>
 
-    <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4 mt-auto">
-        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tahun Ajaran</p>
-        <p class="text-white font-bold text-sm mb-1">2026 / 2027</p>
-        <p class="text-xs text-slate-400">SMK Wikrama Bogor</p>
+    <div class="account-panel mt-6">
+        <p class="acct-label mb-1">Akun aktif</p>
+        <p class="text-sm font-semibold">{{ auth()->user()->role === 'teacher' ? 'Guru' : 'Siswa' }}</p>
+        @if (auth()->user()->role === 'student')
+            <p class="mt-1 text-xs" style="color:#9c90a4">{{ auth()->user()->class?->name ?? 'Belum ditempatkan di kelas' }}</p>
+        @endif
     </div>
 </aside>
