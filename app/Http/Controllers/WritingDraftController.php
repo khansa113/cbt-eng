@@ -5,20 +5,21 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\WritingDraft;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class WritingDraftController extends Controller
 {
     public function index()
     {
-        $drafts = WritingDraft::where('student_id', auth()->id())->latest()->get();
+        $drafts = WritingDraft::where('student_id', Auth::id())->latest()->get();
 
         return view('siswa.writing.index', ['drafts' => $drafts, 'draft' => null]);
     }
 
     public function edit(string $id)
     {
-        $draft = WritingDraft::where('student_id', auth()->id())->findOrFail($id);
-        $drafts = WritingDraft::where('student_id', auth()->id())->latest()->get();
+        $draft = WritingDraft::where('student_id', Auth::id())->findOrFail($id);
+        $drafts = WritingDraft::where('student_id', Auth::id())->latest()->get();
 
         return view('siswa.writing.index', compact('drafts', 'draft'));
     }
@@ -31,7 +32,7 @@ class WritingDraftController extends Controller
         ]);
         $wordCount = str_word_count(trim($data['content'] ?? ''));
         $draft = WritingDraft::updateOrCreate(
-            ['student_id' => auth()->id(), 'title' => $data['title']],
+            ['student_id' => Auth::id(), 'title' => $data['title']],
             ['content' => $data['content'] ?? '', 'word_count' => $wordCount]
         );
 
@@ -50,7 +51,7 @@ class WritingDraftController extends Controller
 
     public function update(Request $request, string $id)
     {
-        $draft = WritingDraft::where('student_id', auth()->id())->findOrFail($id);
+        $draft = WritingDraft::where('student_id', Auth::id())->findOrFail($id);
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'content' => ['nullable', 'string', 'max:50000'],

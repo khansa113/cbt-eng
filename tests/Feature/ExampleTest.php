@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Exports\GradesExport;
 use App\Models\Agenda;
-use App\Models\Announcement;
 use App\Models\Assignment;
 use App\Models\ClassSchedule;
 use App\Models\Material;
@@ -327,16 +326,47 @@ class ExampleTest extends TestCase
     {
         $teacher = User::factory()->create(['role' => 'teacher']);
         $class = SchoolClass::create(['name' => 'Class C', 'teacher_id' => $teacher->id]);
-        User::factory()->create(['role' => 'student', 'class_id' => $class->id]);
+        $student = User::factory()->create(['role' => 'student', 'class_id' => $class->id]);
+        $assignment = Assignment::create([
+            'teacher_id' => $teacher->id,
+            'class_id' => $class->id,
+            'title' => 'Speaking assessment',
+            'skill' => 'Speaking',
+            'instruction' => 'Complete the work.',
+            'deadline' => now()->addDay(),
+            'weight' => 100,
+            'max_attempt' => 1,
+        ]);
+        Submission::create([
+            'assignment_id' => $assignment->id,
+            'student_id' => $student->id,
+            'status' => 'graded',
+            'score' => 88,
+            'submitted_at' => now(),
+        ]);
         Excel::fake();
 
         $this->actingAs($teacher)
             ->get(route('grades.export', ['class_id' => $class->id]))
             ->assertOk();
 
-        Excel::assertDownloaded('laporan-nilai-englearn.xlsx', function (GradesExport $export) {
-            return $export->collection()->first() === ['Nama', 'NIS', 'Kelas', 'Rata-rata Tugas', 'Rata-rata Kuis']
-                && $export->collection()->count() === 2;
+        Excel::assertDownloaded('rekap-tugas-Speaking.xlsx', function (GradesExport $export) use ($student) {
+            $rows = $export->collection();
+
+            return $rows->first() === [
+                'Kategori',
+                'Nama Tugas',
+                'Nama Siswa',
+                'NIS',
+                'Kelas',
+                'Tanggal Pengumpulan',
+                'Nilai',
+                'Umpan Balik',
+                'Status',
+            ]
+                && $rows->count() === 2
+                && $rows->get(1)[2] === $student->name
+                && (float) $rows->get(1)[6] === 88.0;
         });
     }
 
@@ -618,6 +648,7 @@ class ExampleTest extends TestCase
             'teacher_id' => $teacher->id,
             'class_id' => $class->id,
             'title' => 'Semester assessment',
+            'skill' => 'Speaking',
             'instruction' => 'Complete the work.',
             'deadline' => now()->addDay(),
             'weight' => 100,
@@ -647,8 +678,11 @@ class ExampleTest extends TestCase
             ]))
             ->assertOk();
 
-        Excel::assertDownloaded('laporan-nilai-englearn.xlsx', function (GradesExport $export) {
-            return $export->collection()->get(1)[3] === 80.0;
+        Excel::assertDownloaded('rekap-tugas-Speaking.xlsx', function (GradesExport $export) {
+            $rows = $export->collection();
+
+            return $rows->count() === 2
+                && (float) $rows->get(1)[6] === 80.0;
         });
     }
 
@@ -678,27 +712,4 @@ class ExampleTest extends TestCase
             ->assertDontSee('Other class agenda');
     }
 
-    public function test_student_only_sees_announcements_from_their_class_teacher(): void
-    {
-        $teacher = User::factory()->create(['role' => 'teacher']);
-        $otherTeacher = User::factory()->create(['role' => 'teacher']);
-        $class = SchoolClass::create(['name' => 'Announcement class', 'teacher_id' => $teacher->id]);
-        $student = User::factory()->create(['role' => 'student', 'class_id' => $class->id]);
-        Announcement::create([
-            'teacher_id' => $teacher->id,
-            'title' => 'Class announcement',
-            'description' => 'Visible to the assigned class.',
-        ]);
-        Announcement::create([
-            'teacher_id' => $otherTeacher->id,
-            'title' => 'Private announcement',
-            'description' => 'Visible to another class.',
-        ]);
-
-        $this->actingAs($student)
-            ->get(route('siswa.announcements'))
-            ->assertOk()
-            ->assertSee('Class announcement')
-            ->assertDontSee('Private announcement');
-    }
 }

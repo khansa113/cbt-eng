@@ -7,15 +7,19 @@ use App\Models\Assignment;
 use App\Models\SchoolClass;
 use App\Models\Submission;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class AssignmentController extends Controller
 {
     public function studentIndex()
     {
-        $assignments = Assignment::where('class_id', auth()->user()->class_id)
+        $assignments = Assignment::where('class_id', Auth::user()->class_id)
             ->where('deadline', '>', now())
-            ->with(['submissions' => fn ($query) => $query->where('student_id', auth()->id())->latest()])
+            ->with(['submissions' => function ($query) {
+                $query->where('student_id', Auth::id());
+                $query->latest();
+            }])
             ->orderBy('deadline')
             ->get();
 
@@ -24,16 +28,19 @@ class AssignmentController extends Controller
 
     public function studentShow(Assignment $assignment)
     {
-        abort_if($assignment->class_id !== auth()->user()->class_id, 403);
+        abort_if($assignment->class_id !== Auth::user()->class_id, 403);
         $submission = Submission::where('assignment_id', $assignment->id)
-            ->where('student_id', auth()->id())
+            ->where('student_id', Auth::id())
             ->latest()
             ->first();
         $submissionCount = Submission::where('assignment_id', $assignment->id)
-            ->where('student_id', auth()->id())
+            ->where('student_id', Auth::id())
             ->count();
         $hasSubmitted = (bool) $submission;
-        $remedialOpen = (bool) $submission?->remedial_access;
+        $remedialOpen = false;
+        if ($submission) {
+            $remedialOpen = (bool) $submission->remedial_access;
+        }
         $deadlinePassed = now()->greaterThan($assignment->deadline);
         $canSubmit = (! $hasSubmitted || $remedialOpen) && ! $deadlinePassed;
 
@@ -42,33 +49,27 @@ class AssignmentController extends Controller
         ));
     }
 
-    /**
-     * Display a listing of the resource.
-     */
+    // Menampilkan semua data.
     public function index()
     {
-        $assignments = Assignment::where('teacher_id', auth()->id())->withCount('submissions')->latest()->get();
+        $assignments = Assignment::where('teacher_id', Auth::id())->withCount('submissions')->latest()->get();
 
         return view('guru.assignments.index', compact('assignments'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // Menampilkan formulir untuk menambah data.
     public function create()
     {
-        $classes = SchoolClass::where('teacher_id', auth()->id())->get();
+        $classes = SchoolClass::where('teacher_id', Auth::id())->get();
 
         return view('guru.assignments.create', compact('classes'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // Menyimpan data baru.
     public function store(Request $request)
     {
         $data = $request->validate([
-            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', auth()->id())],
+            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', Auth::id())],
             'title' => ['required', 'string', 'max:100'],
             'skill' => ['required', 'in:Listening,Writing,Speaking'],
             'instruction' => ['required', 'string'],
@@ -76,42 +77,36 @@ class AssignmentController extends Controller
             'weight' => ['required', 'integer', 'min:1', 'max:100'],
             'max_attempt' => ['required', 'integer', 'min:1', 'max:10'],
         ]);
-        $data['teacher_id'] = auth()->id();
+        $data['teacher_id'] = Auth::id();
         $assignment = Assignment::create($data);
         ActivityLog::record('Membuat tugas: '.$assignment->title);
 
         return redirect()->route('assignments.index')->with('success', 'Tugas berhasil dibuat.');
     }
 
-    /**
-     * Display the specified resource.
-     */
+    // Menampilkan detail data.
     public function show(string $id)
     {
-        $assignment = Assignment::where('teacher_id', auth()->id())->with('submissions.student')->findOrFail($id);
+        $assignment = Assignment::where('teacher_id', Auth::id())->with('submissions.student')->findOrFail($id);
 
         return view('guru.assignments.show', compact('assignment'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+    // Menampilkan formulir untuk mengubah data.
     public function edit(string $id)
     {
-        $assignment = Assignment::where('teacher_id', auth()->id())->findOrFail($id);
-        $classes = SchoolClass::where('teacher_id', auth()->id())->get();
+        $assignment = Assignment::where('teacher_id', Auth::id())->findOrFail($id);
+        $classes = SchoolClass::where('teacher_id', Auth::id())->get();
 
         return view('guru.assignments.edit', compact('assignment', 'classes'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // Memperbarui data.
     public function update(Request $request, string $id)
     {
-        $assignment = Assignment::where('teacher_id', auth()->id())->findOrFail($id);
+        $assignment = Assignment::where('teacher_id', Auth::id())->findOrFail($id);
         $data = $request->validate([
-            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', auth()->id())],
+            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', Auth::id())],
             'title' => ['required', 'string', 'max:100'],
             'skill' => ['required', 'in:Listening,Writing,Speaking'],
             'instruction' => ['required', 'string'],
@@ -125,12 +120,10 @@ class AssignmentController extends Controller
         return redirect()->route('assignments.index')->with('success', 'Tugas berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    // Menghapus data.
     public function destroy(string $id)
     {
-        $assignment = Assignment::where('teacher_id', auth()->id())->findOrFail($id);
+        $assignment = Assignment::where('teacher_id', Auth::id())->findOrFail($id);
         $assignment->delete();
         ActivityLog::record('Menghapus tugas: '.$assignment->title);
 

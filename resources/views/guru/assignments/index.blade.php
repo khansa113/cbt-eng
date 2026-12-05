@@ -29,7 +29,7 @@
                     <td class="px-5 py-4">{{ $assignment->deadline->format('d M Y H:i') }}</td>
                     <td class="px-5 py-4">{{ $assignment->submissions_count }}</td>
                     <td class="px-5 py-4">
-                        <a href="{{ route('assignments.show', $assignment) }}" class="link mr-3 text-xs">Detail</a>
+                        <a href="{{ route('assignments.show', $assignment) }}" class="link mr-3 text-xs">Nilai Siswa </a>
                         <a href="{{ route('assignments.edit', $assignment) }}" class="mr-3 text-xs font-semibold" style="color:var(--el-ink)">Edit</a>
                         <form method="POST" action="{{ route('assignments.destroy', $assignment) }}" class="inline">@csrf @method('DELETE')
                             <button class="text-xs font-semibold" style="color:var(--el-danger)">Hapus</button>

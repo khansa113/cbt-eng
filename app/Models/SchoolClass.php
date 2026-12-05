@@ -6,7 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class SchoolClass extends Model
 {
-    protected $fillable = ['name', 'teacher_id', 'schedule', 'room'];
+    protected $fillable = [
+        'name',
+        'teacher_id',
+        'schedule',
+        'room',
+    ];
 
     protected $table = 'classes';
 

@@ -42,31 +42,11 @@
         <div class="label">Tugas mendatang</div>
         <div class="value">{{ $assignments->count() }}</div>
     </div>
-    <div class="summary-stat">
-        <div class="label">Pengumuman</div>
-        <div class="value">{{ $announcements->count() }}</div>
-    </div>
+
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <div class="lg:col-span-2 space-y-4">
-        <div class="flex justify-between items-center">
-            <h3 class="section-title">Pengumuman</h3>
-            <a href="{{ route('siswa.announcements') }}" class="link text-xs">Lihat semua</a>
-        </div>
-
-        @forelse ($announcements as $announcement)
-            <div class="row-item space-y-1.5" data-animate>
-                @if ($announcement->label)
-                    <span class="badge badge-warning uppercase tracking-wide">{{ $announcement->label }}</span>
-                @endif
-                <h4 class="font-semibold text-sm pt-1" style="color:var(--el-ink)">{{ $announcement->title }}</h4>
-                <p class="text-xs" style="color:var(--el-muted)">{{ $announcement->description }}</p>
-            </div>
-        @empty
-            <div class="empty" data-animate>Belum ada pengumuman.</div>
-        @endforelse
-    </div>
+    
 
     <div class="space-y-4">
         <div class="flex justify-between items-center">

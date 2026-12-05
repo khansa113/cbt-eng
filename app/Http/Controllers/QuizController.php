@@ -7,16 +7,20 @@ use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\SchoolClass;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class QuizController extends Controller
 {
     public function studentIndex()
     {
-        $quizzes = Quiz::where('class_id', auth()->user()->class_id)
+        $quizzes = Quiz::where('class_id', Auth::user()->class_id)
             ->where('status', 'published')
             ->withCount('questions')
-            ->with(['attempts' => fn ($query) => $query->where('student_id', auth()->id())->latest('finished_at')])
+            ->with(['attempts' => function ($query) {
+                $query->where('student_id', Auth::id());
+                $query->latest('finished_at');
+            }])
             ->orderBy('schedule_at')
             ->get();
 
@@ -25,7 +29,7 @@ class QuizController extends Controller
 
     public function storeQuestion(Request $request, string $quizId)
     {
-        $quiz = Quiz::where('teacher_id', auth()->id())->findOrFail($quizId);
+        $quiz = Quiz::where('teacher_id', Auth::id())->findOrFail($quizId);
         $data = $request->validate([
             'question_text' => ['required', 'string'],
             'media_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,mp3,wav', 'max:30720'],
@@ -50,33 +54,27 @@ class QuizController extends Controller
         return back()->with('success', 'Pertanyaan berhasil ditambahkan.');
     }
 
-    /**
-     * Display a listing of the resource.
-     */
+    // Menampilkan semua data.
     public function index()
     {
-        $quizzes = Quiz::where('teacher_id', auth()->id())->withCount('questions')->latest()->get();
+        $quizzes = Quiz::where('teacher_id', Auth::id())->withCount('questions')->latest()->get();
 
         return view('guru.quizzes.index', compact('quizzes'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // Menampilkan formulir untuk menambah data.
     public function create()
     {
-        $classes = SchoolClass::where('teacher_id', auth()->id())->get();
+        $classes = SchoolClass::where('teacher_id', Auth::id())->get();
 
         return view('guru.quizzes.create', compact('classes'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // Menyimpan data baru.
     public function store(Request $request)
     {
         $data = $request->validate([
-            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', auth()->id())],
+            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', Auth::id())],
             'title' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:500'],
             'skill' => ['required', 'in:Listening,Writing,Speaking'],
@@ -84,43 +82,38 @@ class QuizController extends Controller
             'timer' => ['required', 'integer', 'min:1'],
             'schedule_at' => ['required', 'date', 'after:now'],
         ]);
-        $data['teacher_id'] = auth()->id();
+        $data['teacher_id'] = Auth::id();
         $data['status'] = 'draft';
         $quiz = Quiz::create($data);
         ActivityLog::record('Membuat kuis: '.$quiz->title);
 
-        return redirect()->route('quizzes.edit', $quiz)->with('success', 'Kuis dibuat sebagai draft. Tambahkan pertanyaan sebelum dipublikasikan.');
+        return redirect()->route('quizzes.edit', $quiz)
+            ->with('success', 'Kuis dibuat sebagai draft. Tambahkan pertanyaan sebelum dipublikasikan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
+    // Menampilkan detail data.
     public function show(string $id)
     {
-        $quiz = Quiz::where('teacher_id', auth()->id())->with(['questions', 'attempts.student'])->findOrFail($id);
+        $quiz = Quiz::where('teacher_id', Auth::id())->with(['questions', 'attempts.student'])->findOrFail($id);
 
         return view('guru.quizzes.show', compact('quiz'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+    // Menampilkan formulir untuk mengubah data.
     public function edit(string $id)
     {
-        $quiz = Quiz::where('teacher_id', auth()->id())->with('questions')->findOrFail($id);
-        $classes = SchoolClass::where('teacher_id', auth()->id())->get();
+        $quiz = Quiz::where('teacher_id', Auth::id())->with('questions')->findOrFail($id);
+        $classes = SchoolClass::where('teacher_id', Auth::id())->get();
 
         return view('guru.quizzes.edit', compact('quiz', 'classes'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // Memperbarui data.
     public function update(Request $request, string $id)
     {
-        $quiz = Quiz::where('teacher_id', auth()->id())->findOrFail($id);
+        $quiz = Quiz::where('teacher_id', Auth::id())->findOrFail($id);
         $data = $request->validate([
-            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', auth()->id())],
+            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', Auth::id())],
             'title' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:500'],
             'skill' => ['required', 'in:Listening,Writing,Speaking'],
@@ -130,11 +123,19 @@ class QuizController extends Controller
             'status' => ['required', 'in:draft,published'],
         ]);
         if ($request->input('action') === 'done') {
-            abort_if($quiz->questions()->doesntExist(), 422, 'Tambahkan minimal satu pertanyaan sebelum menyelesaikan kuis.');
+            abort_if(
+                $quiz->questions()->doesntExist(),
+                422,
+                'Tambahkan minimal satu pertanyaan sebelum menyelesaikan kuis.'
+            );
             $data['status'] = 'published';
         }
         if ($data['status'] === 'published') {
-            abort_if($quiz->questions()->doesntExist(), 422, 'Tambahkan minimal satu pertanyaan sebelum mempublikasikan kuis.');
+            abort_if(
+                $quiz->questions()->doesntExist(),
+                422,
+                'Tambahkan minimal satu pertanyaan sebelum mempublikasikan kuis.'
+            );
         }
         $quiz->update($data);
         ActivityLog::record('Memperbarui kuis: '.$quiz->title);
@@ -148,7 +149,7 @@ class QuizController extends Controller
 
     public function publish(string $id)
     {
-        $quiz = Quiz::where('teacher_id', auth()->id())->withCount('questions')->findOrFail($id);
+        $quiz = Quiz::where('teacher_id', Auth::id())->withCount('questions')->findOrFail($id);
         abort_if($quiz->questions_count < 1, 422, 'Tambahkan minimal satu pertanyaan sebelum mempublikasikan kuis.');
         $quiz->update(['status' => 'published']);
         ActivityLog::record('Mempublikasikan kuis: '.$quiz->title);
@@ -156,12 +157,10 @@ class QuizController extends Controller
         return back()->with('success', 'Kuis berhasil dipublikasikan.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    // Menghapus data.
     public function destroy(string $id)
     {
-        $quiz = Quiz::where('teacher_id', auth()->id())->findOrFail($id);
+        $quiz = Quiz::where('teacher_id', Auth::id())->findOrFail($id);
         $quiz->delete();
         ActivityLog::record('Menghapus kuis: '.$quiz->title);
 

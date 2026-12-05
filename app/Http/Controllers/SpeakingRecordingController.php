@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\SpeakingRecording;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class SpeakingRecordingController extends Controller
 {
     public function index()
     {
-        $recordings = SpeakingRecording::where('student_id', auth()->id())->latest()->get();
+        $recordings = SpeakingRecording::where('student_id', Auth::id())->latest()->get();
 
         return view('siswa.speaking.index', compact('recordings'));
     }
@@ -22,7 +23,7 @@ class SpeakingRecordingController extends Controller
             'duration' => ['required', 'integer', 'min:1', 'max:120'],
         ]);
         SpeakingRecording::create([
-            'student_id' => auth()->id(),
+            'student_id' => Auth::id(),
             'audio_file' => $request->file('audio')->store('speaking'),
             'duration' => $data['duration'],
         ]);

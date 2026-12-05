@@ -20,7 +20,7 @@
             </a>
             <nav class="nav-actions">
                 @auth
-                    <a href="{{ auth()->user()->role === 'teacher' ? route('guru.dashboard') : route('siswa.dashboard') }}" class="btn btn-secondary">Dashboard</a>
+                    <a href="{{ Auth::user()->role === 'teacher' ? route('guru.dashboard') : route('siswa.dashboard') }}" class="btn btn-secondary">Dashboard</a>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-ghost">Masuk</a>
                     @if (Route::has('register'))
@@ -42,7 +42,7 @@
                 </p>
                 <div class="hero-cta" data-animate>
                     @auth
-                        <a href="{{ auth()->user()->role === 'teacher' ? route('guru.dashboard') : route('siswa.dashboard') }}" class="btn btn-primary">Buka dashboard</a>
+                        <a href="{{ Auth::user()->role === 'teacher' ? route('guru.dashboard') : route('siswa.dashboard') }}" class="btn btn-primary">Buka dashboard</a>
                     @else
                         <a href="{{ route('login') }}" class="btn btn-primary">Mulai belajar</a>
                         <a href="{{ route('register') }}" class="btn btn-secondary">Daftar sebagai siswa</a>
@@ -112,7 +112,7 @@
                 </div>
                 <div class="step" data-animate>
                     <span class="n">Langkah dua</span>
-                    <h3>Kerjakan materi &amp; tugas</h3>
+                    <h3>Kerjakan materi & tugas</h3>
                     <p>Baca materi, unggah tugas, dan pantau tenggat dari dashboard yang sama.</p>
                 </div>
                 <div class="step" data-animate>
@@ -125,7 +125,7 @@
 
         <footer class="landing-footer">
             <span class="wordmark">EngLearn CBT</span>
-            <span>&copy; {{ date('Y') }} English Learning Space · Kelas XI</span>
+            <span>&copy; 2026 English Learning Space · Kelas XI</span>
         </footer>
     </div>
 

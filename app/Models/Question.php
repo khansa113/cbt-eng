@@ -7,8 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 class Question extends Model
 {
     protected $fillable = [
-        'quiz_id', 'question_text', 'media_file', 'option_a', 'option_b',
-        'option_c', 'option_d', 'answer_key', 'weight',
+        'quiz_id',
+        'question_text',
+        'media_file',
+        'option_a',
+        'option_b',
+        'option_c',
+        'option_d',
+        'answer_key',
+        'weight',
     ];
 
     public function quiz()

@@ -97,9 +97,9 @@
                 @forelse($submissions as $submission)
                     <tr class="border-b" style="border-color:var(--el-line)">
                         <td class="px-4 py-4 font-semibold" style="color:var(--el-ink)">{{ $submission->student->name }}</td>
-                        <td class="px-4 py-4">{{ $submission->student->class?->name ?? '—' }}</td>
+                        <td class="px-4 py-4">{{ ($submission->student->class ? $submission->student->class->name : '—') }}</td>
                         <td class="px-4 py-4">{{ $submission->assignment->title }}</td>
-                        <td class="px-4 py-4">{{ $submission->submitted_at?->format('d M Y, H:i') ?? '—' }}</td>
+                        <td class="px-4 py-4">{{ ($submission->submitted_at ? $submission->submitted_at->format('d M Y, H:i') : '—') }}</td>
                         <td class="px-4 py-4 font-bold">{{ $submission->score !== null ? number_format($submission->score, 2) : '—' }}</td>
                         <td class="px-4 py-4">@if($submission->status === 'graded')<span class="badge badge-success">Dinilai</span>@else<span class="badge badge-warning">Belum dinilai</span>@endif</td>
                         <td class="px-4 py-4"><a href="{{ route('submissions.edit', $submission) }}?{{ http_build_query(request()->only('class_id', 'year', 'semester', 'type', 'skill')) }}" class="link text-xs font-semibold">{{ $submission->score !== null ? 'Ubah Nilai' : 'Beri Nilai' }}</a></td>
@@ -126,9 +126,9 @@
                 @forelse($quizAttempts as $attempt)
                     <tr class="border-b" style="border-color:var(--el-line)">
                         <td class="px-4 py-4 font-semibold" style="color:var(--el-ink)">{{ $attempt->student->name }}</td>
-                        <td class="px-4 py-4">{{ $attempt->student->class?->name ?? '—' }}</td>
+                        <td class="px-4 py-4">{{ ($attempt->student->class ? $attempt->student->class->name : '—') }}</td>
                         <td class="px-4 py-4">{{ $attempt->quiz->title }}</td>
-                        <td class="px-4 py-4">{{ $attempt->finished_at?->format('d M Y, H:i') ?? '—' }}</td>
+                        <td class="px-4 py-4">{{ ($attempt->finished_at ? $attempt->finished_at->format('d M Y, H:i') : '—') }}</td>
                         <td class="px-4 py-4 font-bold">{{ $attempt->score !== null ? number_format($attempt->score, 2) : '—' }}</td>
                         <td class="px-4 py-4">{{ $attempt->correct_answers }} / {{ $attempt->total_questions }}</td>
                     </tr>

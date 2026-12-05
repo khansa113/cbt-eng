@@ -6,24 +6,27 @@ use App\Models\Material;
 use App\Models\Question;
 use App\Models\SpeakingRecording;
 use App\Models\Submission;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class FileController extends Controller
 {
     public function material(Material $material, string $type)
     {
-        $user = auth()->user();
+        $user = Auth::user();
         $isTeacher = $user->role === 'teacher' && $material->teacher_id === $user->id;
         $isStudent = $user->role === 'student'
             && $material->class_id === $user->class_id
             && $material->status === 'published';
         abort_unless($isTeacher || $isStudent, 404);
 
-        $path = match ($type) {
-            'pdf' => $material->pdf_file,
-            'audio' => $material->audio_file,
-            default => null,
-        };
+        $path = null;
+
+        if ($type === 'pdf') {
+            $path = $material->pdf_file;
+        } elseif ($type === 'audio') {
+            $path = $material->audio_file;
+        }
         abort_unless($path && Storage::disk('local')->exists($path), 404);
 
         return response()->file(Storage::disk('local')->path($path));
@@ -32,7 +35,7 @@ class FileController extends Controller
     public function submission(Submission $submission)
     {
         $submission->load('assignment');
-        $user = auth()->user();
+        $user = Auth::user();
         $isOwner = $user->role === 'student' && $submission->student_id === $user->id;
         $isTeacher = $user->role === 'teacher' && $submission->assignment->teacher_id === $user->id;
         abort_unless($isOwner || $isTeacher, 404);
@@ -43,7 +46,7 @@ class FileController extends Controller
 
     public function speaking(SpeakingRecording $recording)
     {
-        abort_unless($recording->student_id === auth()->id(), 404);
+        abort_unless($recording->student_id === Auth::id(), 404);
         abort_unless(Storage::disk('local')->exists($recording->audio_file), 404);
 
         return response()->file(Storage::disk('local')->path($recording->audio_file));
@@ -52,7 +55,7 @@ class FileController extends Controller
     public function question(Question $question)
     {
         $question->load('quiz');
-        $user = auth()->user();
+        $user = Auth::user();
         $isTeacher = $user->role === 'teacher' && $question->quiz->teacher_id === $user->id;
         $isStudent = $user->role === 'student'
             && $question->quiz->class_id === $user->class_id

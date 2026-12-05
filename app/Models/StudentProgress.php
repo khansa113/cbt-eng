@@ -8,5 +8,8 @@ class StudentProgress extends Model
 {
     protected $table = 'student_progress';
 
-    protected $fillable = ['student_id', 'progress'];
+    protected $fillable = [
+        'student_id',
+        'progress',
+    ];
 }

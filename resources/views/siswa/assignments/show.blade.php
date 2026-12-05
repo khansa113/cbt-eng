@@ -24,7 +24,7 @@
                 <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
                 <span>
                     <strong>Kesempatan remedial dibuka.</strong>
-                    @if ($submission?->remedial_note)
+                    @if (($submission && $submission->remedial_note))
                         Catatan guru: {{ $submission->remedial_note }}
                     @else
                         Guru memberi Anda kesempatan mengumpulkan ulang tugas ini.
@@ -36,7 +36,7 @@
         @if ($submission)
             <div class="card-soft p-5 mb-5" data-animate>
                 <p class="font-semibold" style="color:var(--el-ink)">
-                    Pengumpulan terakhir: {{ $submission->submitted_at?->format('d M Y H:i') ?? '-' }}
+                    Pengumpulan terakhir: {{ ($submission->submitted_at ? $submission->submitted_at->format('d M Y H:i') : '-') }}
                 </p>
                 <p class="mt-1 text-xs" style="color:var(--el-faint)">Status: {{ ucfirst($submission->status) }}</p>
                 @if ($submission->file_path)

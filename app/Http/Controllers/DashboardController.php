@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Announcement;
 use App\Models\Assignment;
 use App\Models\ClassSchedule;
 use App\Models\Quiz;
@@ -10,21 +9,20 @@ use App\Models\QuizAttempt;
 use App\Models\SchoolClass;
 use App\Models\Submission;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function student()
     {
-        $student = auth()->user();
+        $student = Auth::user();
         $assignments = Assignment::where('class_id', $student->class_id)
             ->where('deadline', '>=', now())
             ->orderBy('deadline')
             ->limit(5)
             ->get();
-        $announcements = Announcement::where('teacher_id', $student->class?->teacher_id)
-            ->latest()
-            ->limit(5)
-            ->get();
+        $studentClass = $student->class;
+        $teacherId = $studentClass ? $studentClass->teacher_id : null;
         $assignmentIds = Assignment::where('class_id', $student->class_id)->pluck('id');
         $submittedAssignmentCount = Submission::where('student_id', $student->id)
             ->whereIn('assignment_id', $assignmentIds)
@@ -44,18 +42,20 @@ class DashboardController extends Controller
             ? (int) round(($submittedAssignmentCount + $completedQuizCount) / $totalItems * 100)
             : 0;
 
-        return view('siswa.dashboard', compact('student', 'assignments', 'announcements', 'progress'));
+        return view('siswa.dashboard', compact('student', 'assignments', 'progress'));
     }
 
     public function teacher()
     {
-        $teacher = auth()->user();
+        $teacher = Auth::user();
         $classes = SchoolClass::where('teacher_id', $teacher->id)->withCount('students')->get();
         $studentCount = User::where('role', 'student')
             ->whereIn('class_id', $classes->pluck('id'))
             ->count();
         $toGrade = Submission::whereNull('score')
-            ->whereHas('assignment', fn ($query) => $query->where('teacher_id', $teacher->id))
+            ->whereHas('assignment', function ($query) use ($teacher) {
+                $query->where('teacher_id', $teacher->id);
+            })
             ->count();
         $activeQuizzes = Quiz::where('teacher_id', $teacher->id)->where('status', 'published')->count();
         $schedules = ClassSchedule::whereIn('class_id', $classes->pluck('id'))
@@ -63,6 +63,13 @@ class DashboardController extends Controller
             ->orderBy('starts_at')
             ->get();
 
-        return view('guru.dashboard', compact('teacher', 'classes', 'studentCount', 'toGrade', 'activeQuizzes', 'schedules'));
+        return view('guru.dashboard', compact(
+            'teacher',
+            'classes',
+            'studentCount',
+            'toGrade',
+            'activeQuizzes',
+            'schedules'
+        ));
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Question;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class QuestionController extends Controller
@@ -12,18 +13,16 @@ class QuestionController extends Controller
     public function edit(string $id)
     {
         $question = Question::with('quiz')->findOrFail($id);
-        abort_if($question->quiz->teacher_id !== auth()->id(), 403);
+        abort_if($question->quiz->teacher_id !== Auth::id(), 403);
 
         return view('guru.quizzes.questions.edit', compact('question'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // Memperbarui data.
     public function update(Request $request, string $id)
     {
         $question = Question::with('quiz')->findOrFail($id);
-        abort_if($question->quiz->teacher_id !== auth()->id(), 403);
+        abort_if($question->quiz->teacher_id !== Auth::id(), 403);
         $data = $request->validate([
             'question_text' => ['required', 'string'],
             'media_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,mp3,wav', 'max:30720'],
@@ -53,7 +52,7 @@ class QuestionController extends Controller
     public function destroy(string $id)
     {
         $question = Question::with('quiz')->findOrFail($id);
-        abort_if($question->quiz->teacher_id !== auth()->id(), 403);
+        abort_if($question->quiz->teacher_id !== Auth::id(), 403);
         if ($question->media_file) {
             Storage::disk('local')->delete($question->media_file);
         }

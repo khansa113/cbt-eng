@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -11,7 +12,7 @@ class ProfileController extends Controller
 {
     public function photo()
     {
-        $path = auth()->user()->photo;
+        $path = Auth::user()->photo;
         abort_unless($path && Storage::disk('public')->exists($path), 404);
 
         return response()->file(Storage::disk('public')->path($path));
@@ -19,14 +20,14 @@ class ProfileController extends Controller
 
     public function edit()
     {
-        $user = auth()->user()->load(['class', 'teachingClasses']);
+        $user = Auth::user()->load(['class', 'teachingClasses']);
 
         return view('profile.edit', compact('user'));
     }
 
     public function update(Request $request)
     {
-        $user = auth()->user();
+        $user = Auth::user();
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email,'.$user->id],
@@ -54,11 +55,11 @@ class ProfileController extends Controller
             'password' => ['required', 'string', 'min:8', 'max:15', 'confirmed'],
         ]);
 
-        auth()->user()->update([
+        Auth::user()->update([
             'password' => Hash::make($request->password),
         ]);
         ActivityLog::create([
-            'user_id' => auth()->id(),
+            'user_id' => Auth::id(),
             'activity' => 'Mengubah password',
         ]);
 

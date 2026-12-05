@@ -7,8 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 class Material extends Model
 {
     protected $fillable = [
-        'teacher_id', 'class_id', 'title', 'description', 'category',
-        'pdf_file', 'audio_file', 'transcript', 'status',
+        'teacher_id',
+        'class_id',
+        'title',
+        'description',
+        'category',
+        'pdf_file',
+        'audio_file',
+        'transcript',
+        'status',
     ];
 
     public function teacher()

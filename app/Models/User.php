@@ -11,11 +11,22 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
-        'name', 'email', 'username', 'password', 'role', 'nis_nip',
-        'phone', 'photo', 'class_id', 'two_factor_enabled',
+        'name',
+        'email',
+        'username',
+        'password',
+        'role',
+        'nis_nip',
+        'phone',
+        'photo',
+        'class_id',
+        'two_factor_enabled',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
 
     protected function casts(): array
     {

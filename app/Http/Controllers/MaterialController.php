@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Material;
 use App\Models\SchoolClass;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -13,7 +14,7 @@ class MaterialController extends Controller
 {
     public function studentIndex()
     {
-        $materials = Material::where('class_id', auth()->user()->class_id)
+        $materials = Material::where('class_id', Auth::user()->class_id)
             ->where('status', 'published')
             ->latest()
             ->get();
@@ -21,12 +22,10 @@ class MaterialController extends Controller
         return view('siswa.materials', compact('materials'));
     }
 
-    /**
-     * Display a listing of the resource.
-     */
+    // Menampilkan semua data.
     public function index()
     {
-        $materials = Material::where('teacher_id', auth()->id())
+        $materials = Material::where('teacher_id', Auth::id())
             ->with('class')
             ->latest()
             ->get();
@@ -34,33 +33,34 @@ class MaterialController extends Controller
         return view('guru.materials.index', compact('materials'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // Menampilkan formulir untuk menambah data.
     public function create()
     {
-        $classes = SchoolClass::where('teacher_id', auth()->id())->get();
+        $classes = SchoolClass::where('teacher_id', Auth::id())->get();
 
         return view('guru.materials.create', compact('classes'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // Menyimpan data baru.
     public function store(Request $request)
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:100'],
             'description' => ['required', 'string'],
-            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', auth()->id())],
+            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', Auth::id())],
             'category' => ['required', 'string', 'max:100'],
             'status' => ['required', 'in:draft,published'],
-            'pdf_file' => [$request->status === 'published' ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:20480'],
+            'pdf_file' => [
+                $request->status === 'published' ? 'required' : 'nullable',
+                'file',
+                'mimes:pdf',
+                'max:20480',
+            ],
             'audio_file' => ['nullable', 'file', 'mimetypes:audio/mpeg,audio/wav,audio/x-wav', 'max:30720'],
             'transcript' => ['nullable', 'string'],
         ]);
 
-        $data['teacher_id'] = auth()->id();
+        $data['teacher_id'] = Auth::id();
         $data['pdf_file'] = $request->hasFile('pdf_file')
             ? $request->file('pdf_file')->store('materials/pdfs')
             : null;
@@ -74,40 +74,39 @@ class MaterialController extends Controller
         return redirect()->route('materials.index')->with('success', 'Materi berhasil disimpan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
+    // Menampilkan detail data.
     public function show(string $id)
     {
-        $material = Material::where('teacher_id', auth()->id())->with('class')->findOrFail($id);
+        $material = Material::where('teacher_id', Auth::id())->with('class')->findOrFail($id);
 
         return view('guru.materials.show', compact('material'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+    // Menampilkan formulir untuk mengubah data.
     public function edit(string $id)
     {
-        $material = Material::where('teacher_id', auth()->id())->findOrFail($id);
-        $classes = SchoolClass::where('teacher_id', auth()->id())->get();
+        $material = Material::where('teacher_id', Auth::id())->findOrFail($id);
+        $classes = SchoolClass::where('teacher_id', Auth::id())->get();
 
         return view('guru.materials.edit', compact('material', 'classes'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // Memperbarui data.
     public function update(Request $request, string $id)
     {
-        $material = Material::where('teacher_id', auth()->id())->findOrFail($id);
+        $material = Material::where('teacher_id', Auth::id())->findOrFail($id);
         $data = $request->validate([
             'title' => ['required', 'string', 'max:100'],
             'description' => ['required', 'string'],
-            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', auth()->id())],
+            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', Auth::id())],
             'category' => ['required', 'string', 'max:100'],
             'status' => ['required', 'in:draft,published'],
-            'pdf_file' => [$request->status === 'published' && ! $material->pdf_file ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:20480'],
+            'pdf_file' => [
+                $request->status === 'published' && ! $material->pdf_file ? 'required' : 'nullable',
+                'file',
+                'mimes:pdf',
+                'max:20480',
+            ],
             'audio_file' => ['nullable', 'file', 'mimetypes:audio/mpeg,audio/wav,audio/x-wav', 'max:30720'],
             'transcript' => ['nullable', 'string'],
         ]);
@@ -131,12 +130,10 @@ class MaterialController extends Controller
         return redirect()->route('materials.index')->with('success', 'Materi berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    // Menghapus data.
     public function destroy(string $id)
     {
-        $material = Material::where('teacher_id', auth()->id())->findOrFail($id);
+        $material = Material::where('teacher_id', Auth::id())->findOrFail($id);
         if ($material->pdf_file) {
             Storage::disk('local')->delete($material->pdf_file);
         }

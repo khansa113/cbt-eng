@@ -5,30 +5,25 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\SchoolClass;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ClassController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    // Menampilkan semua data.
     public function index()
     {
-        $classes = SchoolClass::where('teacher_id', auth()->id())->withCount('students')->latest()->get();
+        $classes = SchoolClass::where('teacher_id', Auth::id())->withCount('students')->latest()->get();
 
         return view('guru.classes.index', compact('classes'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // Menampilkan formulir untuk menambah data.
     public function create()
     {
         return view('guru.classes.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // Menyimpan data baru.
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -36,29 +31,25 @@ class ClassController extends Controller
             'schedule' => ['nullable', 'string', 'max:255'],
             'room' => ['nullable', 'string', 'max:100'],
         ]);
-        $data['teacher_id'] = auth()->id();
+        $data['teacher_id'] = Auth::id();
         $class = SchoolClass::create($data);
         ActivityLog::record('Membuat kelas: '.$class->name);
 
         return redirect()->route('classes.index')->with('success', 'Kelas berhasil ditambahkan.');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+    // Menampilkan formulir untuk mengubah data.
     public function edit(string $id)
     {
-        $class = SchoolClass::where('teacher_id', auth()->id())->findOrFail($id);
+        $class = SchoolClass::where('teacher_id', Auth::id())->findOrFail($id);
 
         return view('guru.classes.edit', compact('class'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // Memperbarui data.
     public function update(Request $request, string $id)
     {
-        $class = SchoolClass::where('teacher_id', auth()->id())->findOrFail($id);
+        $class = SchoolClass::where('teacher_id', Auth::id())->findOrFail($id);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'schedule' => ['nullable', 'string', 'max:255'],
@@ -70,12 +61,10 @@ class ClassController extends Controller
         return redirect()->route('classes.index')->with('success', 'Kelas berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    // Menghapus data.
     public function destroy(string $id)
     {
-        $class = SchoolClass::where('teacher_id', auth()->id())->findOrFail($id);
+        $class = SchoolClass::where('teacher_id', Auth::id())->findOrFail($id);
         $class->delete();
         ActivityLog::record('Menghapus kelas: '.$class->name);
 

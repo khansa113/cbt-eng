@@ -6,13 +6,14 @@ use App\Models\ActivityLog;
 use App\Models\ClassSchedule;
 use App\Models\SchoolClass;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class ClassScheduleController extends Controller
 {
     public function studentIndex()
     {
-        $schedules = ClassSchedule::where('class_id', auth()->user()->class_id)
+        $schedules = ClassSchedule::where('class_id', Auth::user()->class_id)
             ->with('class')
             ->whereDate('starts_at', '>=', today())
             ->orderBy('starts_at')
@@ -21,12 +22,12 @@ class ClassScheduleController extends Controller
         return view('siswa.schedules.index', compact('schedules'));
     }
 
-    /**
-     * Display a listing of the resource.
-     */
+    // Menampilkan semua data.
     public function index()
     {
-        $schedules = ClassSchedule::whereHas('class', fn ($query) => $query->where('teacher_id', auth()->id()))
+        $schedules = ClassSchedule::whereHas('class', function ($query) {
+                $query->where('teacher_id', Auth::id());
+            })
             ->with('class')
             ->orderBy('starts_at')
             ->get();
@@ -34,23 +35,19 @@ class ClassScheduleController extends Controller
         return view('guru.schedules.index', compact('schedules'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // Menampilkan formulir untuk menambah data.
     public function create()
     {
-        $classes = SchoolClass::where('teacher_id', auth()->id())->orderBy('name')->get();
+        $classes = SchoolClass::where('teacher_id', Auth::id())->orderBy('name')->get();
 
         return view('guru.schedules.create', compact('classes'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // Menyimpan data baru.
     public function store(Request $request)
     {
         $data = $request->validate([
-            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', auth()->id())],
+            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', Auth::id())],
             'title' => ['required', 'string', 'max:255'],
             'starts_at' => ['required', 'date'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
@@ -61,37 +58,37 @@ class ClassScheduleController extends Controller
         return redirect()->route('schedules.index')->with('success', 'Jadwal berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
+    // Menampilkan detail data.
     public function show(string $id)
     {
-        $schedule = ClassSchedule::whereHas('class', fn ($query) => $query->where('teacher_id', auth()->id()))
+        $schedule = ClassSchedule::whereHas('class', function ($query) {
+                $query->where('teacher_id', Auth::id());
+            })
             ->with('class')
             ->findOrFail($id);
 
         return view('guru.schedules.show', compact('schedule'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+    // Menampilkan formulir untuk mengubah data.
     public function edit(string $id)
     {
-        $schedule = ClassSchedule::whereHas('class', fn ($query) => $query->where('teacher_id', auth()->id()))->findOrFail($id);
-        $classes = SchoolClass::where('teacher_id', auth()->id())->orderBy('name')->get();
+        $schedule = ClassSchedule::whereHas('class', function ($query) {
+                $query->where('teacher_id', Auth::id());
+            })->findOrFail($id);
+        $classes = SchoolClass::where('teacher_id', Auth::id())->orderBy('name')->get();
 
         return view('guru.schedules.edit', compact('schedule', 'classes'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // Memperbarui data.
     public function update(Request $request, string $id)
     {
-        $schedule = ClassSchedule::whereHas('class', fn ($query) => $query->where('teacher_id', auth()->id()))->findOrFail($id);
+        $schedule = ClassSchedule::whereHas('class', function ($query) {
+                $query->where('teacher_id', Auth::id());
+            })->findOrFail($id);
         $data = $request->validate([
-            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', auth()->id())],
+            'class_id' => ['required', Rule::exists('classes', 'id')->where('teacher_id', Auth::id())],
             'title' => ['required', 'string', 'max:255'],
             'starts_at' => ['required', 'date'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
@@ -102,12 +99,12 @@ class ClassScheduleController extends Controller
         return redirect()->route('schedules.index')->with('success', 'Jadwal berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    // Menghapus data.
     public function destroy(string $id)
     {
-        $schedule = ClassSchedule::whereHas('class', fn ($query) => $query->where('teacher_id', auth()->id()))->findOrFail($id);
+        $schedule = ClassSchedule::whereHas('class', function ($query) {
+                $query->where('teacher_id', Auth::id());
+            })->findOrFail($id);
         $schedule->delete();
         ActivityLog::record('Menghapus jadwal: '.$schedule->title);
 

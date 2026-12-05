@@ -29,7 +29,9 @@
                 <p class="mt-1.5 line-clamp-2 text-xs" style="color:var(--el-muted)">{{ $quiz->description }}</p>
             @endif
             <p class="mt-2 text-xs" style="color:var(--el-faint)">{{ $quiz->questions_count }} pertanyaan • {{ $quiz->timer }} menit</p>
-            @php $finishedAttempt = $quiz->attempts->first(fn ($attempt) => $attempt->finished_at !== null); @endphp
+            @php $finishedAttempt = $quiz->attempts->first(function ($attempt) {
+                return $attempt->finished_at !== null;
+            }); @endphp
             @if ($finishedAttempt)
                 <div class="mt-4 flex flex-wrap items-center gap-3 rounded-xl px-3 py-2.5" style="background:var(--el-success-tint)">
                     <span class="badge badge-success"><i class="fas fa-check mr-1" aria-hidden="true"></i>Selesai</span>

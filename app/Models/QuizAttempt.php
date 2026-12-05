@@ -7,13 +7,23 @@ use Illuminate\Database\Eloquent\Model;
 class QuizAttempt extends Model
 {
     protected $fillable = [
-        'quiz_id', 'student_id', 'answers', 'score', 'correct_answers',
-        'total_questions', 'started_at', 'finished_at',
+        'quiz_id',
+        'student_id',
+        'answers',
+        'score',
+        'correct_answers',
+        'total_questions',
+        'started_at',
+        'finished_at',
     ];
 
     protected function casts(): array
     {
-        return ['answers' => 'array', 'started_at' => 'datetime', 'finished_at' => 'datetime'];
+        return [
+            'answers' => 'array',
+            'started_at' => 'datetime',
+            'finished_at' => 'datetime',
+        ];
     }
 
     public function quiz()

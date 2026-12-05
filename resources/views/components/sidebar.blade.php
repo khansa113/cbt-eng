@@ -11,12 +11,12 @@
         <p class="nav-group-label">Ruang Belajar</p>
 
         <nav>
-            <a href="{{ auth()->user()->role === 'teacher' ? route('guru.dashboard') : route('siswa.dashboard') }}" class="flex items-center gap-3 text-sm">
+            <a href="{{ Auth::user()->role === 'teacher' ? route('guru.dashboard') : route('siswa.dashboard') }}" class="flex items-center gap-3 text-sm">
                 <i class="fas fa-th-large w-5" aria-hidden="true"></i>
                 <span>Dashboard</span>
             </a>
 
-            @if (auth()->user()->role === 'teacher')
+            @if (Auth::user()->role === 'teacher')
             <a href="{{ route('materials.index') }}" class="flex items-center gap-3 text-sm">
                 <i class="far fa-file-alt w-5" aria-hidden="true"></i>
                 <span>Kelola Materi</span>
@@ -46,11 +46,6 @@
                 <span>Kelola Tugas</span>
             </a>
 
-            <a href="{{ route('announcements.index') }}" class="flex items-center gap-3 text-sm">
-                <i class="far fa-bell w-5" aria-hidden="true"></i>
-                <span>Pengumuman</span>
-            </a>
-
             <a href="{{ route('grades.index') }}" class="flex items-center gap-3 text-sm">
                 <i class="fas fa-chart-bar w-5" aria-hidden="true"></i>
                 <span>Rekap Nilai</span>
@@ -68,10 +63,7 @@
                 <i class="fas fa-circle-question w-5" aria-hidden="true"></i>
                 <span>Kuis Interaktif</span>
             </a>
-            <a href="{{ route('siswa.announcements') }}" class="flex items-center gap-3 text-sm">
-                <i class="far fa-bell w-5" aria-hidden="true"></i>
-                <span>Pengumuman</span>
-            </a>
+   
             <a href="{{ route('siswa.agendas') }}" class="flex items-center gap-3 text-sm">
                 <i class="far fa-calendar-alt w-5" aria-hidden="true"></i>
                 <span>Agenda</span>
@@ -105,9 +97,9 @@
 
     <div class="account-panel mt-6">
         <p class="acct-label mb-1">Akun aktif</p>
-        <p class="text-sm font-semibold">{{ auth()->user()->role === 'teacher' ? 'Guru' : 'Siswa' }}</p>
-        @if (auth()->user()->role === 'student')
-            <p class="mt-1 text-xs" style="color:#9c90a4">{{ auth()->user()->class?->name ?? 'Belum ditempatkan di kelas' }}</p>
+        <p class="text-sm font-semibold">{{ Auth::user()->role === 'teacher' ? 'Guru' : 'Siswa' }}</p>
+        @if (Auth::user()->role === 'student')
+            <p class="mt-1 text-xs" style="color:#9c90a4">{{ (Auth::user()->class ? Auth::user()->class->name : 'Belum ditempatkan di kelas') }}</p>
         @endif
     </div>
 </aside>

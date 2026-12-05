@@ -24,7 +24,7 @@
             <div class="flex items-center justify-between gap-3">
                 <div class="flex flex-wrap gap-2">
                     <span class="badge badge-accent">{{ $assignment->skill }}</span>
-                    @if ($latestSubmission?->remedial_access)
+                    @if (($latestSubmission && $latestSubmission->remedial_access))
                         <span class="badge badge-danger">Perlu Remedial</span>
                     @elseif ($latestSubmission)
                         <span class="badge badge-success"><i class="fas fa-check mr-1" aria-hidden="true"></i>Selesai</span>

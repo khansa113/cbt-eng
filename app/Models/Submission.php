@@ -7,8 +7,16 @@ use Illuminate\Database\Eloquent\Model;
 class Submission extends Model
 {
     protected $fillable = [
-        'assignment_id', 'student_id', 'file_path', 'drive_link', 'status',
-        'remedial_access', 'remedial_note', 'score', 'feedback', 'submitted_at',
+        'assignment_id',
+        'student_id',
+        'file_path',
+        'drive_link',
+        'status',
+        'remedial_access',
+        'remedial_note',
+        'score',
+        'feedback',
+        'submitted_at',
     ];
 
     protected $casts = [

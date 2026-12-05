@@ -55,7 +55,7 @@
                 <tbody>
                     @forelse($quiz->attempts as $attempt)
                         <tr class="border-b" style="border-color:var(--el-line)">
-                            <td class="px-4 py-3 font-semibold" style="color:var(--el-ink)">{{ $attempt->student?->name ?? 'Siswa' }}</td>
+                            <td class="px-4 py-3 font-semibold" style="color:var(--el-ink)">{{ ($attempt->student ? $attempt->student->name : 'Siswa') }}</td>
                             <td class="px-4 py-3">
                                 @if ($attempt->finished_at)
                                     <span class="badge badge-success">Selesai</span>

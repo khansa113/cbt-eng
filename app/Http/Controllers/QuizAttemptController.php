@@ -5,13 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class QuizAttemptController extends Controller
 {
     public function index()
     {
-        $attempts = QuizAttempt::where('student_id', auth()->id())
+        $attempts = QuizAttempt::where('student_id', Auth::id())
             ->whereNotNull('finished_at')
             ->with('quiz')
             ->latest('finished_at')
@@ -22,25 +25,32 @@ class QuizAttemptController extends Controller
 
     public function start(string $quiz)
     {
-        $quizModel = Quiz::where('class_id', auth()->user()->class_id)
+        $quizModel = Quiz::where('class_id', Auth::user()->class_id)
             ->where('status', 'published')
             ->with('questions')
             ->findOrFail($quiz);
 
-        abort_if(now()->lt($quizModel->schedule_at), 422, 'Kuis belum dimulai.');
-        abort_if($quizModel->questions->isEmpty(), 422, 'Kuis belum memiliki pertanyaan.');
+        if ($quizModel->schedule_at->isFuture()) {
+            abort(422, 'Kuis belum dimulai.');
+        }
+
+        if ($quizModel->questions->isEmpty()) {
+            abort(422, 'Kuis belum memiliki pertanyaan.');
+        }
 
         $finishedAttempt = QuizAttempt::where('quiz_id', $quizModel->id)
-            ->where('student_id', auth()->id())
+            ->where('student_id', Auth::id())
             ->whereNotNull('finished_at')
             ->exists();
 
         if ($finishedAttempt) {
-            return back()->withErrors(['kuis' => 'Anda sudah menyelesaikan kuis ini dan tidak dapat mengerjakannya ulang.']);
+            return back()->withErrors([
+                'kuis' => 'Anda sudah menyelesaikan kuis ini dan tidak dapat mengerjakannya ulang.',
+            ]);
         }
 
         $attempt = QuizAttempt::where('quiz_id', $quizModel->id)
-            ->where('student_id', auth()->id())
+            ->where('student_id', Auth::id())
             ->whereNull('finished_at')
             ->latest()
             ->first();
@@ -48,7 +58,7 @@ class QuizAttemptController extends Controller
         if (! $attempt) {
             $attempt = QuizAttempt::create([
                 'quiz_id' => $quizModel->id,
-                'student_id' => auth()->id(),
+                'student_id' => Auth::id(),
                 'started_at' => now(),
                 'total_questions' => $quizModel->questions->count(),
             ]);
@@ -59,13 +69,13 @@ class QuizAttemptController extends Controller
 
     public function create(string $quiz, string $attempt)
     {
-        $quizModel = Quiz::where('class_id', auth()->user()->class_id)
+        $quizModel = Quiz::where('class_id', Auth::user()->class_id)
             ->where('status', 'published')
             ->with('questions')
             ->findOrFail($quiz);
 
         $attemptModel = QuizAttempt::where('quiz_id', $quizModel->id)
-            ->where('student_id', auth()->id())
+            ->where('student_id', Auth::id())
             ->whereNull('finished_at')
             ->findOrFail($attempt);
 
@@ -77,20 +87,22 @@ class QuizAttemptController extends Controller
 
     public function store(Request $request, string $quiz, string $attempt)
     {
-        $quizModel = Quiz::where('class_id', auth()->user()->class_id)
+
+
+        $quizModel = Quiz::where('class_id', Auth::user()->class_id)
             ->where('status', 'published')
             ->with('questions')
             ->findOrFail($quiz);
 
         $attemptModel = QuizAttempt::where('quiz_id', $quizModel->id)
-            ->where('student_id', auth()->id())
+            ->where('student_id', Auth::id())
             ->whereNull('finished_at')
             ->findOrFail($attempt);
 
-        $deadline = $attemptModel->started_at->copy()->addMinutes($quizModel->timer)->addSeconds(5);
-        $expired = now()->greaterThan($deadline);
+        $deadline = $attemptModel->started_at->copy()->addMinutes($quizModel->timer)->addSeconds(5); 
+        $expired = $deadline->isPast();
         $questionIds = $quizModel->questions->modelKeys();
-        $answers = $request->input('answers', []);
+        $answers = $request->input('answers');
         $cleanAnswers = [];
 
         if (! $expired && is_array($answers)) {
@@ -126,9 +138,9 @@ class QuizAttemptController extends Controller
         return redirect()->route('quiz-attempts.show', $attemptModel);
     }
 
-    public function show(string $id)
+    public function show(string $id): View
     {
-        $attempt = QuizAttempt::where('student_id', auth()->id())
+        $attempt = QuizAttempt::where('student_id', Auth::id())
             ->whereNotNull('finished_at')
             ->with('quiz')
             ->findOrFail($id);

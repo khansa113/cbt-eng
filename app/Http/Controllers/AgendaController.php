@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Agenda;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AgendaController extends Controller
 {
     public function studentIndex()
     {
-        $teacherId = auth()->user()->class?->teacher_id;
+        $userClass = Auth::user()->class;
+        $teacherId = $userClass ? $userClass->teacher_id : null;
         $agendas = Agenda::where('teacher_id', $teacherId)
             ->whereDate('date', '>=', today())
             ->orderBy('date')
@@ -19,27 +21,21 @@ class AgendaController extends Controller
         return view('siswa.agendas.index', compact('agendas'));
     }
 
-    /**
-     * Display a listing of the resource.
-     */
+    // Menampilkan semua data.
     public function index()
     {
-        $agendas = Agenda::where('teacher_id', auth()->id())->orderBy('date')->get();
+        $agendas = Agenda::where('teacher_id', Auth::id())->orderBy('date')->get();
 
         return view('guru.agendas.index', compact('agendas'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // Menampilkan formulir untuk menambah data.
     public function create()
     {
         return view('guru.agendas.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // Menyimpan data baru.
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -48,29 +44,25 @@ class AgendaController extends Controller
             'type' => ['required', 'in:exam,assignment,activity'],
             'description' => ['nullable', 'string'],
         ]);
-        $data['teacher_id'] = auth()->id();
+        $data['teacher_id'] = Auth::id();
         $agenda = Agenda::create($data);
         ActivityLog::record('Membuat agenda: '.$agenda->title);
 
         return redirect()->route('agendas.index')->with('success', 'Agenda berhasil ditambahkan.');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+    // Menampilkan formulir untuk mengubah data.
     public function edit(string $id)
     {
-        $agenda = Agenda::where('teacher_id', auth()->id())->findOrFail($id);
+        $agenda = Agenda::where('teacher_id', Auth::id())->findOrFail($id);
 
         return view('guru.agendas.edit', compact('agenda'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // Memperbarui data.
     public function update(Request $request, string $id)
     {
-        $agenda = Agenda::where('teacher_id', auth()->id())->findOrFail($id);
+        $agenda = Agenda::where('teacher_id', Auth::id())->findOrFail($id);
         $data = $request->validate([
             'title' => ['required', 'string', 'max:100'],
             'date' => ['required', 'date'],
@@ -83,12 +75,10 @@ class AgendaController extends Controller
         return redirect()->route('agendas.index')->with('success', 'Agenda berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    // Menghapus data.
     public function destroy(string $id)
     {
-        $agenda = Agenda::where('teacher_id', auth()->id())->findOrFail($id);
+        $agenda = Agenda::where('teacher_id', Auth::id())->findOrFail($id);
         $agenda->delete();
         ActivityLog::record('Menghapus agenda: '.$agenda->title);
 

@@ -6,7 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class ClassSchedule extends Model
 {
-    protected $fillable = ['class_id', 'title', 'starts_at', 'ends_at'];
+    protected $fillable = [
+        'class_id',
+        'title',
+        'starts_at',
+        'ends_at',
+    ];
 
     protected function casts(): array
     {

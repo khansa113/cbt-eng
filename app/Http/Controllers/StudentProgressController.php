@@ -6,12 +6,13 @@ use App\Models\Assignment;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\Submission;
+use Illuminate\Support\Facades\Auth;
 
 class StudentProgressController extends Controller
 {
     public function index()
     {
-        $student = auth()->user();
+        $student = Auth::user();
         $assignments = Assignment::where('class_id', $student->class_id)->orderBy('deadline')->get();
         $submittedAssignmentIds = Submission::where('student_id', $student->id)
             ->whereIn('assignment_id', $assignments->modelKeys())

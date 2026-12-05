@@ -6,5 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Announcement extends Model
 {
-    protected $fillable = ['teacher_id', 'title', 'description', 'label'];
+    protected $fillable = [
+        'teacher_id',
+        'title',
+        'description',
+        'label',
+    ];
 }

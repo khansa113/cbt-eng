@@ -29,10 +29,10 @@
                     </div>
                 </div>
                 <div class="user-chip">
-                    <div class="user-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                    <div class="user-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</div>
                     <div class="user-meta">
-                        <div class="user-name">{{ auth()->user()->name }}</div>
-                        <div class="user-role">{{ auth()->user()->role === 'teacher' ? 'Teacher account' : 'Student account' }}</div>
+                        <div class="user-name">{{ Auth::user()->name }}</div>
+                        <div class="user-role">{{ Auth::user()->role === 'teacher' ? 'Teacher account' : 'Student account' }}</div>
                     </div>
                 </div>
             </header>
