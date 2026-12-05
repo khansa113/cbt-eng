@@ -3,66 +3,94 @@
 @section('title', 'Dashboard Siswa - EngLearn')
 
 @section('content')
-<div class="mb-7" data-animate>
-    <p class="eyebrow">Dashboard Siswa</p>
-    <h1 class="page-title text-3xl mt-1.5">Halo, {{ $student->name }}</h1>
-    <p class="page-lede mt-1">{{ now()->translatedFormat('l, d F Y') }}</p>
-</div>
-
-<div class="hero-panel mb-7" data-animate>
-    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-7">
-        <div class="max-w-xl">
-            <p class="hero-eyebrow">Progres belajar</p>
-            <h2>Teruskan <em>langkahmu</em>.</h2>
-            <p class="text-sm mt-3">Selesaikan tugas dan kuis untuk menaikkan progres belajarmu.</p>
-
-            <div class="mt-6 max-w-sm">
-                <div class="flex justify-between text-xs mb-2" style="color:#c9b8d6">
-                    <span>Penyelesaian</span><span>{{ $progress }}%</span>
-                </div>
-                <div class="progress-track">
-                    <div class="progress-fill" data-progress="{{ $progress }}" style="width: {{ $progress }}%"></div>
-                </div>
-                <a href="{{ route('siswa.progress') }}" class="hero-link text-xs inline-block mt-3 underline underline-offset-4">Lihat rincian progres</a>
-            </div>
-        </div>
-        <div class="hidden md:block text-right">
-            <div class="serif-display" style="font-size:64px;line-height:1;color:#e8dcf2">{{ $progress }}<span style="font-size:28px">%</span></div>
-            <div class="text-[10px] uppercase tracking-[.18em] mt-2" style="color:#b7abbf">tingkat penyelesaian</div>
-        </div>
+<div class="ref-page-heading">
+    <div>
+        <h1>Dashboard Siswa</h1>
+        <p>{{ $student->class?->name ?? 'Kelas belum ditentukan' }} <span>·</span> {{ now()->translatedFormat('l, d F Y') }}</p>
     </div>
 </div>
 
-<div class="summary grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8" data-animate>
-    <div class="summary-stat">
-        <div class="label">Progres</div>
-        <div class="value">{{ $progress }}<small>%</small></div>
-    </div>
-    <div class="summary-stat">
-        <div class="label">Tugas mendatang</div>
-        <div class="value">{{ $assignments->count() }}</div>
-    </div>
-
+<div class="ref-stat-grid">
+    <section class="ref-stat-card">
+        <div class="ref-stat-icon"><i class="fas fa-chart-pie"></i></div>
+        <span>Progres Belajar</span>
+        <strong>{{ $progress }}<small>%</small></strong>
+        <em>{{ $submittedAssignmentCount + $completedQuizCount }} aktivitas selesai</em>
+    </section>
+    <section class="ref-stat-card">
+        <div class="ref-stat-icon"><i class="far fa-clipboard"></i></div>
+        <span>Tugas Dikumpulkan</span>
+        <strong>{{ $submittedAssignmentCount }}<small> / {{ $totalAssignments }}</small></strong>
+        <em>Dari seluruh tugas kelas</em>
+    </section>
+    <section class="ref-stat-card">
+        <div class="ref-stat-icon"><i class="far fa-circle-check"></i></div>
+        <span>Kuis Diselesaikan</span>
+        <strong>{{ $completedQuizCount }}<small> / {{ $totalQuizzes }}</small></strong>
+        <em>Dari kuis yang tersedia</em>
+    </section>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    
-
-    <div class="space-y-4">
-        <div class="flex justify-between items-center">
-            <h3 class="section-title">Tugas Mendatang</h3>
-            <a href="{{ route('siswa.agendas') }}" class="link text-xs">Lihat agenda</a>
-        </div>
-
-        @forelse ($assignments as $assignment)
-            <div class="row-item space-y-2" data-animate>
-                <span class="badge badge-warning">{{ $assignment->deadline->format('d M Y, H:i') }}</span>
-                <h4 class="font-semibold text-sm" style="color:var(--el-ink)">{{ $assignment->title }}</h4>
-                <p class="text-xs" style="color:var(--el-faint)">Bobot {{ $assignment->weight }} poin</p>
-            </div>
-        @empty
-            <div class="empty" data-animate>Tidak ada tugas mendatang.</div>
-        @endforelse
+<div class="ref-panel ref-quick-actions">
+    <h2>Akses Cepat</h2>
+    <div>
+        <a href="{{ route('siswa.materials') }}"><i class="far fa-file-alt"></i> Materi Interaktif</a>
+        <a href="{{ route('siswa.assignments') }}"><i class="far fa-clipboard"></i> Tugas Digital</a>
+        <a href="{{ route('siswa.quizzes') }}"><i class="far fa-circle-question"></i> Kuis Interaktif</a>
     </div>
+</div>
+
+<div class="ref-dashboard-grid">
+    <section class="ref-panel">
+        <div class="ref-panel-heading">
+            <div><h2>Ringkasan Progres</h2><p>Aktivitas belajar yang telah diselesaikan</p></div>
+            <a href="{{ route('siswa.progress') }}">Lihat rincian</a>
+        </div>
+        <div class="ref-chart-area"><canvas id="studentDashboardProgress"></canvas></div>
+    </section>
+    <section class="ref-panel">
+        <div class="ref-panel-heading">
+            <div><h2>Tugas Mendatang</h2><p>Tenggat pengumpulan terdekat</p></div>
+            <a href="{{ route('siswa.assignments') }}">Semua tugas</a>
+        </div>
+        <div class="ref-activity-list">
+            @forelse ($assignments as $assignment)
+                <a href="{{ route('siswa.assignments.show', $assignment) }}" class="ref-activity-row">
+                    <span class="ref-date"><b>{{ $assignment->deadline->format('d') }}</b><small>{{ $assignment->deadline->translatedFormat('M') }}</small></span>
+                    <span class="ref-activity-copy"><b>{{ $assignment->title }}</b><small>{{ $assignment->deadline->format('H:i') }} · {{ $assignment->weight }} poin</small></span>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            @empty
+                <p class="ref-empty">Belum ada tugas mendatang.</p>
+            @endforelse
+        </div>
+    </section>
 </div>
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const studentProgressCanvas = document.getElementById('studentDashboardProgress');
+if (studentProgressCanvas && window.Chart) {
+    new Chart(studentProgressCanvas, {
+        type: 'bar',
+        data: {
+            labels: ['Tugas', 'Kuis'],
+            datasets: [
+                { label: 'Selesai', data: [{{ $submittedAssignmentCount }}, {{ $completedQuizCount }}], backgroundColor: '#2864dc', borderRadius: 3, barThickness: 22 },
+                { label: 'Belum selesai', data: [{{ max(0, $totalAssignments - $submittedAssignmentCount) }}, {{ max(0, $totalQuizzes - $completedQuizCount) }}], backgroundColor: '#e3e9f1', borderRadius: 3, barThickness: 22 }
+            ]
+        },
+        options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 7, color: '#69788d', padding: 18 } } },
+            scales: {
+                x: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: '#7b8798' }, grid: { color: '#edf1f5' } },
+                y: { stacked: true, ticks: { color: '#42516a' }, grid: { display: false } }
+            }
+        }
+    });
+}
+</script>
+@endpush

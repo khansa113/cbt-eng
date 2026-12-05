@@ -16,7 +16,7 @@
     <style>html,body{overflow-x:hidden}</style>
     @stack('styles')
 </head>
-<body>
+<body @if (request()->routeIs('quiz-attempts.create')) class="quiz-taking" @endif>
     <div class="app-shell flex min-h-screen">
         <x-sidebar />
         <main class="app-main">
@@ -49,8 +49,6 @@
     </div>
     @stack('scripts')
     <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="{{ asset('js/englearn-motion.js') }}"></script>
     <script>
         const appShell = document.querySelector('.app-shell');
         const sidebar = document.querySelector('.app-sidebar');

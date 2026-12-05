@@ -5,9 +5,8 @@
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7" data-animate>
     <div>
-        <p class="eyebrow">Dashboard Guru</p>
-        <h1 class="page-title text-3xl mt-1.5">Halo, {{ $teacher->name }}</h1>
-        <p class="page-lede mt-1">Ringkasan kelas dan aktivitas belajar hari ini.</p>
+        <h1 class="page-title text-xl">Dashboard Guru</h1>
+        <p class="page-lede mt-1">Ringkasan kelas Bahasa Inggris XI SMK.</p>
     </div>
     <a href="{{ route('materials.create') }}" class="btn btn-primary self-start sm:self-auto">
         <i class="fas fa-plus" aria-hidden="true"></i>

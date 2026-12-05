@@ -30,10 +30,20 @@
     let stopTimer;
 
     startButton.addEventListener('click', async function () {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recorder = new MediaRecorder(stream);
+        try {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+                throw new Error('Browser ini belum mendukung perekaman audio. Silakan unggah file audio.');
+            }
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            recorder = new MediaRecorder(stream);
         chunks = [];
         recorder.addEventListener('dataavailable', event => chunks.push(event.data));
+        recorder.addEventListener('error', event => {
+            status.textContent = event.error?.message || 'Terjadi kesalahan saat merekam audio.';
+            startButton.disabled = false;
+            stopButton.disabled = true;
+            stream.getTracks().forEach(track => track.stop());
+        });
         recorder.addEventListener('stop', () => {
             const blob = new Blob(chunks, { type: recorder.mimeType });
             const file = new File([blob], 'speaking.webm', { type: recorder.mimeType });
@@ -44,6 +54,8 @@
             preview.classList.remove('hidden');
             document.getElementById('audio-duration').value = Math.max(1, Math.min(120, Math.ceil((Date.now() - startedAt) / 1000)));
             status.textContent = 'Rekaman siap disimpan.';
+            startButton.disabled = false;
+            stopButton.disabled = true;
             stream.getTracks().forEach(track => track.stop());
         });
         recorder.start();
@@ -51,7 +63,14 @@
         startButton.disabled = true;
         stopButton.disabled = false;
         status.textContent = 'Sedang merekam… maksimum 2 menit.';
-        stopTimer = window.setTimeout(() => recorder.state === 'recording' && recorder.stop(), 120000);
+            stopTimer = window.setTimeout(() => {
+                if (recorder && recorder.state === 'recording') recorder.stop();
+            }, 120000);
+        } catch (error) {
+            status.textContent = error.message || 'Mikrofon tidak dapat diakses. Periksa izin browser atau unggah file audio.';
+            startButton.disabled = false;
+            stopButton.disabled = true;
+        }
     });
 
     stopButton.addEventListener('click', function () {
@@ -59,11 +78,8 @@
         if (recorder && recorder.state === 'recording') {
             recorder.stop();
         }
-        startButton.disabled = false;
-        stopButton.disabled = true;
     });
 
-    recorder?.addEventListener?.('error', event => status.textContent = event.error.message);
 </script>
 @endpush
 @endsection

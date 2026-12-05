@@ -101,8 +101,6 @@
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="{{ asset('js/englearn-motion.js') }}"></script>
     <script>
         function setRole(role) {
             document.getElementById('role-input').value = role;

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 
 class QuizAttemptController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         $attempts = QuizAttempt::where('student_id', Auth::id())
             ->whereNotNull('finished_at')
@@ -23,7 +23,7 @@ class QuizAttemptController extends Controller
         return view('siswa.quizzes.results', compact('attempts'));
     }
 
-    public function start(string $quiz)
+    public function start(string $quiz): RedirectResponse
     {
         $quizModel = Quiz::where('class_id', Auth::user()->class_id)
             ->where('status', 'published')
@@ -67,7 +67,7 @@ class QuizAttemptController extends Controller
         return redirect()->route('quiz-attempts.create', [$quizModel, $attempt]);
     }
 
-    public function create(string $quiz, string $attempt)
+    public function create(string $quiz, string $attempt): View
     {
         $quizModel = Quiz::where('class_id', Auth::user()->class_id)
             ->where('status', 'published')
@@ -85,10 +85,8 @@ class QuizAttemptController extends Controller
         return view('siswa.quizzes.attempt', compact('quizModel', 'attemptModel', 'remainingSeconds'));
     }
 
-    public function store(Request $request, string $quiz, string $attempt)
+    public function store(Request $request, string $quiz, string $attempt): RedirectResponse
     {
-
-
         $quizModel = Quiz::where('class_id', Auth::user()->class_id)
             ->where('status', 'published')
             ->with('questions')
@@ -99,10 +97,10 @@ class QuizAttemptController extends Controller
             ->whereNull('finished_at')
             ->findOrFail($attempt);
 
-        $deadline = $attemptModel->started_at->copy()->addMinutes($quizModel->timer)->addSeconds(5); 
+        $deadline = $attemptModel->started_at->copy()->addMinutes($quizModel->timer)->addSeconds(5);
         $expired = $deadline->isPast();
         $questionIds = $quizModel->questions->modelKeys();
-        $answers = $request->input('answers');
+        $answers = $request->input('answers', []);
         $cleanAnswers = [];
 
         if (! $expired && is_array($answers)) {

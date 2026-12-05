@@ -15,6 +15,8 @@ use App\Http\Controllers\QuizAttemptController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\StudentProgressController;
 use App\Http\Controllers\SubmissionController;
+use App\Http\Controllers\SpeakingRecordingController;
+use App\Http\Controllers\WritingDraftController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -101,6 +103,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/siswa/quizzes/{quiz}/attempt/{attempt}', [QuizAttemptController::class, 'store'])
             ->name('quiz-attempts.store');
 
+        Route::get('/siswa/writing', [WritingDraftController::class, 'index'])->name('writing.index');
+        Route::post('/siswa/writing', [WritingDraftController::class, 'store'])->name('writing.store');
+        Route::get('/siswa/writing/{draft}/edit', [WritingDraftController::class, 'edit'])->name('writing.edit');
+        Route::patch('/siswa/writing/{draft}', [WritingDraftController::class, 'update'])->name('writing.update');
+
+        Route::get('/siswa/speaking', [SpeakingRecordingController::class, 'index'])->name('speaking.index');
+        Route::post('/siswa/speaking', [SpeakingRecordingController::class, 'store'])->name('speaking.store');
+
         Route::get('/siswa/quiz-results', [QuizAttemptController::class, 'index'])
             ->name('quiz-attempts.index');
 
@@ -157,8 +167,6 @@ Route::middleware('auth')->group(function () {
         Route::delete('/guru/questions/{question}', [QuestionController::class, 'destroy'])
             ->name('questions.destroy');
 
-        Route::resource('/guru/announcements', AnnouncementController::class)
-            ->names('announcements');
 
         Route::get('/guru/grades', [GradeController::class, 'index'])
             ->name('grades.index');
@@ -182,6 +190,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/materials/{material}/file/{type}', [FileController::class, 'material'])
         ->name('materials.file');
+
+    Route::get('/speaking-recordings/{recording}/file', [FileController::class, 'speaking'])
+        ->name('speaking.file');
 
     Route::get('/submissions/{submission}/file', [FileController::class, 'submission'])
         ->name('submissions.file');

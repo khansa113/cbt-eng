@@ -37,12 +37,18 @@ class DashboardController extends Controller
             ->whereNotNull('finished_at')
             ->distinct('quiz_id')
             ->count('quiz_id');
-        $totalItems = $assignmentIds->count() + $publishedQuizIds->count();
+        $totalAssignments = $assignmentIds->count();
+        $totalQuizzes = $publishedQuizIds->count();
+        $totalItems = $totalAssignments + $totalQuizzes;
         $progress = $totalItems > 0
             ? (int) round(($submittedAssignmentCount + $completedQuizCount) / $totalItems * 100)
             : 0;
 
-        return view('siswa.dashboard', compact('student', 'assignments', 'progress'));
+        return view('siswa.dashboard', compact(
+            'student', 'assignments', 'progress',
+            'submittedAssignmentCount', 'completedQuizCount',
+            'totalAssignments', 'totalQuizzes'
+        ));
     }
 
     public function teacher()
